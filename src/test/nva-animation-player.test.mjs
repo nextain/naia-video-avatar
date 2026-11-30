@@ -523,3 +523,117 @@ test("duplicate action label disambiguation does not collide with existing label
   assert.equal(result.actions.find((a) => a.key === "wave")?.label, "Guitar (wave)");
 });
 
+test("Case A: player loads minimal v0.2 bundle without speech fields/files and falls back to idle on speech fallback", async () => {
+  const element = video();
+  let nextUrl = 0;
+  const player = new NvaAnimationPlayer(element, {
+    urlApi: { createObjectURL: () => `blob:${++nextUrl}`, revokeObjectURL() {} },
+  });
+  const minimal = {
+    nva_version: "0.2",
+    meta: { name: "minimal-idle-only" },
+    canvas: { width: 720, height: 1280 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false, label: "Idle" },
+    },
+  };
+  const assets = new Map([["clips/idle.webm", new Blob(["idle"])]]);
+  const result = await player.load({ manifest: minimal, assets });
+  assert.equal(result.idle, "idle");
+  assert.equal(result.talking, null);
+  assert.deepEqual(result.speechClips, []);
+  assert.equal(element.src, "blob:1");
+
+  const fb = await player.playSpeechFallback();
+  assert.deepEqual(fb, { mode: "idle", key: "idle" });
+  assert.equal(player.state, "idle");
+  assert.equal(element.src, "blob:1");
+});
+
+test("Case B: player loads v0.2 bundle with declared speech_atlas/speech_motion/speech_set but missing speech/atlas.bin, records warning, and falls back to talking or idle", async () => {
+  const element = video();
+  let nextUrl = 0;
+  const player = new NvaAnimationPlayer(element, {
+    urlApi: { createObjectURL: () => `blob:${++nextUrl}`, revokeObjectURL() {} },
+  });
+  const declaredMissing = {
+    nva_version: "0.2",
+    meta: { name: "missing-atlas-bin" },
+    canvas: { width: 720, height: 1280 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false, label: "Idle" },
+      talking: { clip: "clips/talking.webm", loop: true, can_talk: true, label: "Talking" },
+    },
+    speech_motion: {
+      version: "1",
+      representation: "whole-head-layer",
+      region: [104, 96, 512, 512],
+      neutral_head: "speech/neutral-head.png",
+      atlas: "speech/atlas.bin",
+      atlas_index: "speech/atlas-index.json",
+    },
+    speech_atlas: { atlas: "speech/atlas.bin" },
+    speech_set: { version: "1.0", atlas: "speech/atlas.bin", items: [] },
+  };
+  const assets = new Map([
+    ["clips/idle.webm", new Blob(["idle"])],
+    ["clips/talking.webm", new Blob(["talking"])],
+  ]);
+  const result = await player.load({ manifest: declaredMissing, assets });
+  assert.equal(result.idle, "idle");
+  assert.equal(result.talking, "talking");
+  assert.ok(Array.isArray(player.warnings) && player.warnings.some((w) => w.includes("speech/atlas.bin")));
+
+  const fb = await player.playSpeechFallback();
+  assert.deepEqual(fb, { mode: "talking", key: "talking" });
+  assert.equal(player.state, "talking");
+  assert.equal(element.src, "blob:2");
+});
+
+test("Case C: player loads extended v0.2 bundle with speech_atlas + speech_set + speech/atlas.bin present with zero warnings and plays talking", async () => {
+  const element = video();
+  let nextUrl = 0;
+  const player = new NvaAnimationPlayer(element, {
+    urlApi: { createObjectURL: () => `blob:${++nextUrl}`, revokeObjectURL() {} },
+  });
+  const extended = {
+    nva_version: "0.2",
+    meta: { name: "extended-with-atlas" },
+    canvas: { width: 720, height: 1280 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false, label: "Idle" },
+      talking: { clip: "clips/talking.webm", loop: true, can_talk: true, label: "Talking" },
+    },
+    speech_motion: {
+      version: "1",
+      representation: "whole-head-layer",
+      region: [104, 96, 512, 512],
+      neutral_head: "speech/neutral-head.png",
+      atlas: "speech/atlas.bin",
+      atlas_index: "speech/atlas-index.json",
+    },
+    speech_atlas: { atlas: "speech/atlas.bin", atlas_index: "speech/atlas-index.json" },
+    speech_set: { version: "1.0", atlas: "speech/atlas.bin", items: [] },
+  };
+  const assets = new Map([
+    ["clips/idle.webm", new Blob(["idle"])],
+    ["clips/talking.webm", new Blob(["talking"])],
+    ["speech/atlas.bin", new Blob(["ebml-bytes"])],
+    ["speech/atlas-index.json", new Blob(["{}"])],
+    ["speech/neutral-head.png", new Blob(["png-bytes"])],
+  ]);
+  const result = await player.load({ manifest: extended, assets });
+  assert.equal(result.idle, "idle");
+  assert.equal(result.talking, "talking");
+  assert.deepEqual(player.warnings, []);
+
+  const fb = await player.playSpeechFallback();
+  assert.deepEqual(fb, { mode: "talking", key: "talking" });
+  assert.equal(player.state, "talking");
+  assert.equal(element.src, "blob:2");
+});
+
+

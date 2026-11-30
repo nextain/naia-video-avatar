@@ -233,3 +233,103 @@ test("v0.3 manifest with duplicate labels is rejected with an error", () => {
   assert.ok(result.errors.some((e) => e.includes("중복")));
 });
 
+test("Case A: minimal v0.2 manifest without speech_atlas, speech_set, or speech/ files validates cleanly", () => {
+  const minimal = {
+    nva_version: "0.2",
+    meta: { name: "MinimalAvatar" },
+    canvas: { width: 720, height: 1280, fps: 25 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false, label: "Idle" },
+      talking: { clip: "clips/talking.webm", loop: true, can_talk: true, label: "Talking" },
+    },
+  };
+  const result = validateManifest(minimal, {
+    clipFiles: ["clips/idle.webm", "clips/talking.webm"],
+  });
+  assert.equal(result.ok, true, result.errors.join("; "));
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings, []);
+});
+
+test("Case B: v0.2 manifest declaring speech_motion, speech_atlas, or speech_set with missing speech/atlas.bin warns without failing", () => {
+  const withMotion = {
+    nva_version: "0.2",
+    meta: { name: "MissingAtlasMotion" },
+    canvas: { width: 720, height: 1280, fps: 25 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false },
+      talking: { clip: "clips/talking.webm", loop: true, can_talk: true },
+    },
+    speech_motion: {
+      version: "1",
+      representation: "whole-head-layer",
+      region: [104, 96, 512, 512],
+      neutral_head: "speech/neutral-head.png",
+      atlas: "speech/atlas.bin",
+      atlas_index: "speech/atlas-index.json",
+    },
+  };
+  const rMotion = validateManifest(withMotion, {
+    clipFiles: ["clips/idle.webm", "clips/talking.webm"],
+  });
+  assert.equal(rMotion.ok, true, rMotion.errors.join("; "));
+  assert.deepEqual(rMotion.errors, []);
+  assert.ok(rMotion.warnings.some((w) => w.includes("speech/atlas.bin")), "expected warning for missing speech/atlas.bin");
+
+  const withAtlasAndSet = {
+    nva_version: "0.2",
+    meta: { name: "MissingAtlasField" },
+    canvas: { width: 720, height: 1280, fps: 25 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false },
+    },
+    speech_atlas: { atlas: "speech/atlas.bin", atlas_index: "speech/atlas-index.json" },
+    speech_set: { version: "1.0", atlas: "speech/atlas.bin", items: [] },
+  };
+  const rAtlas = validateManifest(withAtlasAndSet, {
+    clipFiles: ["clips/idle.webm"],
+  });
+  assert.equal(rAtlas.ok, true, rAtlas.errors.join("; "));
+  assert.deepEqual(rAtlas.errors, []);
+  assert.ok(rAtlas.warnings.some((w) => w.includes("speech/atlas.bin")), "expected warning for missing speech_atlas binary");
+});
+
+test("Case C: v0.2 manifest with speech_motion/speech_atlas/speech_set and all speech assets present validates with zero speech warnings", () => {
+  const extended = {
+    nva_version: "0.2",
+    meta: { name: "ExtendedAvatar" },
+    canvas: { width: 720, height: 1280, fps: 25 },
+    background: { type: "transparent" },
+    animations: {
+      idle: { clip: "clips/idle.webm", loop: true, can_talk: false },
+      talking: { clip: "clips/talking.webm", loop: true, can_talk: true },
+    },
+    speech_motion: {
+      version: "1",
+      representation: "whole-head-layer",
+      region: [104, 96, 512, 512],
+      neutral_head: "speech/neutral-head.png",
+      atlas: "speech/atlas.bin",
+      atlas_index: "speech/atlas-index.json",
+    },
+    speech_atlas: { atlas: "speech/atlas.bin", atlas_index: "speech/atlas-index.json" },
+    speech_set: { version: "1.0", atlas: "speech/atlas.bin", items: [] },
+  };
+  const result = validateManifest(extended, {
+    clipFiles: [
+      "clips/idle.webm",
+      "clips/talking.webm",
+      "speech/atlas.bin",
+      "speech/atlas-index.json",
+      "speech/neutral-head.png",
+    ],
+  });
+  assert.equal(result.ok, true, result.errors.join("; "));
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings, []);
+});
+
+
