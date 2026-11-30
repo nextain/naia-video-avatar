@@ -29,6 +29,7 @@ export class NvaAnimationPlayer {
     this.video = video;
     this.urlApi = urlApi;
     this.urls = new Map();
+    this.warnings = [];
     this.state = "empty";
     this.generation = 0;
     this.sequence = 0;
@@ -50,6 +51,7 @@ export class NvaAnimationPlayer {
     this.#releaseUrls();
     const validation = validateManifest(manifest, { clipFiles: [...assets.keys()] });
     if (!validation.ok) throw new TypeError(`invalid NVA: ${validation.errors.join("; ")}`);
+    this.warnings = [...validation.warnings];
     const derived = derive(manifest);
     if (!derived.idleKey || !derived.idle) throw new Error("NVA requires an idle animation");
     this.manifest = manifest;
@@ -167,6 +169,16 @@ export class NvaAnimationPlayer {
     this.sequence += 1;
     this.state = "talking";
     await this.#show(this.talkKey, true, true);
+  }
+
+  async playSpeechFallback() {
+    if (!this.manifest || this.state === "disposed") throw new Error("animation player is not ready");
+    if (this.manifest.nva_version === "0.2" && this.talkKey) {
+      await this.playTalking();
+      return { mode: "talking", key: this.talkKey };
+    }
+    await this.playIdle();
+    return { mode: "idle", key: this.idleKey };
   }
 
   async playSpeech(key) {
