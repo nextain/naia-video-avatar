@@ -70,7 +70,9 @@ extending this public Player contract.
 
 The Player supports reading and playback of Studio v0.2 distribution files.
 Newly authored public packages should use v0.3 completed-media.
-For the Studio v0.2 speech fragment bundle (`speech_motion`, `speech/atlas.bin`, and `speech/atlas-index.json`), see the [NVA speech atlas format](./nva-speech-atlas-format.md).
+For the optional Studio v0.2 speech fragment bundle (`speech_motion`, `speech/atlas.bin`, and `speech/atlas-index.json`), see the [NVA speech atlas format](./nva-speech-atlas-format.md).
+
+Speech atlas binaries (`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`) are **optional** assets and are not included in this open-source repository. Authors can package valid `.nva` bundles using only `idle`, `talking`, and action clips. If `speech/atlas.bin` or `speech_motion`/`speech_atlas` metadata is absent or missing, the Player loads and plays the bundle without error (emitting only a warning if declared assets are absent) and safely falls back to `animations.talking` (or `idle` when `talking` is not defined).
 
 ### Manifest fields and Player behavior
 
@@ -82,7 +84,8 @@ For the Studio v0.2 speech fragment bundle (`speech_motion`, `speech/atlas.bin`,
 | `expressions` | State-to-animation mapping `{ neutral, listening, speaking }`. | Producer metadata (ignored by Player). |
 | `thumbnail` | Relative image path within the ZIP archive. | Display only (preview image). |
 | `meta` | Metadata `{ name, tagline, persona, voice, ... }`. | Display only (`name` displayed in UI status; other fields are producer metadata ignored by Player). |
-| `speech_set` | Producer speech definitions. | Producer data (not read by Player / ignored). |
+| `speech_motion` / `speech_atlas` | Optional speech atlas metadata (`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`). | Optional extension (not included in OSS repo). Missing metadata or binaries never block load (warn only) and safely fall back to `animations.talking` (or `idle`). |
+| `speech_set` | Optional producer speech definitions. | Optional producer data (ignored by Player; missing referenced atlas binaries warn only and do not block load). |
 | `speech_clips.*.locale` | Legacy BCP 47 language code. | Read-only alias of `language`. |
 
 ### Animation fields and prop sequence rules

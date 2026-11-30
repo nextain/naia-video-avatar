@@ -68,7 +68,9 @@ NVA 파일은 브라우저가 GPU 추론 없이 재생할 수 있는 ZIP 아카�
 
 Player는 Studio v0.2 배포 파일의 읽기 및 재생을 지원합니다. 새로 배포하는 NVA
 파일은 생성 관련·실시간 필드를 제외한 v0.3 completed-media를 사용해야 합니다.
-Studio v0.2 발화 조각 묶음(`speech_motion`, `speech/atlas.bin`, `speech/atlas-index.json`)의 상세 규격과 재생 규칙은 [NVA 발화 조각 묶음 포맷](./nva-speech-atlas-format.ko.md)을 참고하세요.
+선택(optional) 자산인 Studio v0.2 발화 조각 묶음(`speech_motion`, `speech/atlas.bin`, `speech/atlas-index.json`)의 상세 규격과 재생 규칙은 [NVA 발화 조각 묶음 포맷](./nva-speech-atlas-format.ko.md)을 참고하세요.
+
+발화 아틀라스 바이너리(`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`)는 **선택(optional) 자산**이며 이 오픈소스 저장소에는 포함되지 않습니다. 번들 제작자는 발화 아틀라스 없이 `idle`·`talking`·동작 클립만으로 유효한 `.nva` 번들을 만들 수 있습니다. `speech/atlas.bin`이나 `speech_motion`·`speech_atlas` 메타데이터가 없거나 누락되어도 Player는 오류 없이 로드·재생하며(선언된 파일 누락 시 경고만 기록), 발화 시 `animations.talking`(없으면 `idle`)으로 안전하게 폴백합니다.
 
 ### 매니페스트 필드 및 Player 동작
 
@@ -80,7 +82,8 @@ Studio v0.2 발화 조각 묶음(`speech_motion`, `speech/atlas.bin`, `speech/at
 | `expressions` | 상태-애니메이션 대응 `{ neutral, listening, speaking }`. | 생산자 메타데이터 (Player는 무시). |
 | `thumbnail` | ZIP 아카이브 내 미리보기 이미지 상대 경로. | 표시에만 사용 (미리보기 썸네일). |
 | `meta` | 메타데이터 `{ name, tagline, persona, voice, ... }`. | 표시에만 사용 (`name`은 UI 상태 표시줄에 표시, 기타 항목은 생산자 메타데이터로 무시). |
-| `speech_set` | 생산자 발화 세트 정의. | 생산자 데이터 (Player는 읽지 않고 무시). |
+| `speech_motion` / `speech_atlas` | 선택 발화 아틀라스 메타데이터 (`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`). | 선택 확장 자산 (오픈소스 저장소 미포함). 메타데이터나 바이너리가 없어도 로드를 중단하지 않고(경고만 기록) `animations.talking`(없으면 `idle`)으로 안전 폴백. |
+| `speech_set` | 선택 생산자 발화 세트 정의. | 선택 생산자 데이터 (Player는 읽지 않고 무시하며, 참조된 아틀라스 바이너리 누락 시 경고만 기록하고 로드를 중단하지 않음). |
 | `speech_clips.*.locale` | 기존 BCP 47 언어 태그. | `language`의 읽기 전용 별칭으로 처리. |
 
 ### 애니메이션 필드 및 소품 동작 순서 규칙

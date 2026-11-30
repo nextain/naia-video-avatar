@@ -2,7 +2,9 @@
 
 English | [한국어](./nva-speech-atlas-format.ko.md)
 
-This document specifies the read-side file format, byte layout, index schema, resource limits, and playback compositing rules for the NVA speech fragment bundle (`manifest.speech_motion`). For the base NVA archive structure and completed-media profile, see the [NVA Format Guide](./nva-format-guide.md).
+This document specifies the read-side file format, byte layout, index schema, resource limits, and playback compositing rules for the **optional** NVA speech fragment bundle (`manifest.speech_motion`). For the base NVA archive structure and completed-media profile, see the [NVA Format Guide](./nva-format-guide.md).
+
+> **Optional asset notice:** Speech atlas binaries (`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`) are **optional** assets and are **not included** in this open-source repository. Bundle authors can create valid `.nva` bundles with only `idle`, `talking`, and action clips without any speech atlas. The Player loads and plays `.nva` bundles without error even when `speech/atlas.bin` or `speech_motion`/`speech_atlas` metadata is absent or missing, safely falling back to `animations.talking` (or `idle` when `talking` is absent).
 
 ## Public boundary
 
@@ -25,9 +27,9 @@ This specification defines only the read-side container layout, manifest and ind
 
 ---
 
-## 2. Manifest speech fields
+## 2. Manifest speech fields (Optional)
 
-An NVA bundle that carries a speech atlas adds the top-level `speech_motion` object to `manifest.json` alongside `canvas` and `animations`:
+An NVA bundle does **not** require a speech atlas; bundles with only `animations.idle`, `animations.talking`, and action clips are completely valid. When a bundle chooses to include the optional speech atlas, it adds the top-level `speech_motion` object to `manifest.json` alongside `canvas` and `animations`:
 
 ```json
 {
@@ -308,6 +310,9 @@ On every `requestAnimationFrame` tick while `SpeechPlayer.state === "speaking"`:
 
 The player follows strict fail-closed rules without inventing synthetic mouth movements:
 
+0. **Optional speech atlas omitted or `speech/atlas.bin` missing (Standalone Player & Validator)**:
+   - Because speech atlas assets are optional and not included in the open-source repository, `validateManifest` (`src/main/nva-core.js`) and `NvaAnimationPlayer` (`src/main/nva-animation-player.js`) never reject or crash on bundles without `speech_motion`/`speech_atlas`/`speech_set` or without `speech/atlas.bin`.
+   - If `manifest.json` declares `speech_motion`, `speech_atlas`, or `speech_set` referencing `speech/atlas.bin` while the binary is absent from the bundle, `validateManifest` emits a non-fatal warning (`ok: true`), `NvaAnimationPlayer` records it in `player.warnings` and continues loading base clips, and `playSpeechFallback()` safely falls back to `animations.talking` (or `idle` if `talking` is absent).
 1. **Missing 3-unit context key (`A>B>C`)**:
    - `buildSpeechSchedule` automatically falls back to the 2-unit directional pair key `A>B` (`speech-runtime.js`).
 2. **Missing 2-unit pair key (`A>B`), invalid `SpeechPlan`, or bundle verification failure**:

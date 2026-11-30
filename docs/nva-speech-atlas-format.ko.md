@@ -2,7 +2,9 @@
 
 [English](./nva-speech-atlas-format.md) | 한국어
 
-이 문서는 NVA 발화 조각 묶음(`manifest.speech_motion`)의 읽기 측 파일 형식, 바이트 배치, 색인(index) 필드, 크기·개수 한도, 재생 합성 규칙을 정의합니다. 기본 NVA 아카이브 구조와 완성 미디어 프로필은 [NVA 포맷 가이드](./nva-format-guide.ko.md)를 참고하세요.
+이 문서는 **선택(optional)** NVA 발화 조각 묶음(`manifest.speech_motion`)의 읽기 측 파일 형식, 바이트 배치, 색인(index) 필드, 크기·개수 한도, 재생 합성 규칙을 정의합니다. 기본 NVA 아카이브 구조와 완성 미디어 프로필은 [NVA 포맷 가이드](./nva-format-guide.ko.md)를 참고하세요.
+
+> **선택(Optional) 자산 안내:** 발화 아틀라스 바이너리(`speech/atlas.bin`, `speech/atlas-index.json`, `speech/neutral-head.png`)는 **선택 자산**이며 이 오픈소스 저장소에는 포함되지 않습니다. 번들 제작자는 발화 아틀라스 없이 `idle`·`talking`·동작 클립만으로 유효한 `.nva` 번들을 만들 수 있습니다. Player는 `speech/atlas.bin`이나 `speech_motion`·`speech_atlas` 메타데이터가 없거나 누락되어도 오류 없이 로드·재생하며, 발화 시 `animations.talking`(없으면 `idle`)으로 안전하게 폴백합니다.
 
 ## 공개 범위
 
@@ -25,9 +27,9 @@
 
 ---
 
-## 2. 매니페스트의 발화(`speech`) 관련 필드
+## 2. 매니페스트의 발화(`speech`) 관련 필드 (선택)
 
-발화 조각 묶음을 포함하는 NVA 번들은 `manifest.json`의 최상위에 `canvas`, `animations`와 함께 `speech_motion` 객체를 둡니다.
+발화 아틀라스는 `.nva` 번들의 필수 요소가 아니며, `animations.idle`·`animations.talking`·동작 클립만으로도 유효한 번들을 구성할 수 있습니다. 선택적으로 발화 조각 묶음을 포함하는 NVA 번들은 `manifest.json`의 최상위에 `canvas`, `animations`와 함께 `speech_motion` 객체를 둡니다.
 
 ```json
 {
@@ -308,6 +310,9 @@ speech/atlas.bin
 
 Player는 조각이 없거나 손상되었을 때 임의의 입 모양을 꾸며내지 않고 다음과 같이 동작합니다.
 
+0. **선택 발화 아틀라스 미포함 또는 `speech/atlas.bin` 누락 시 (오픈소스 Player 및 검증기)**:
+   - 발화 아틀라스는 오픈소스 저장소에 포함되지 않는 선택 자산이므로, `validateManifest`(`src/main/nva-core.js`)와 `NvaAnimationPlayer`(`src/main/nva-animation-player.js`)는 `speech_motion`·`speech_atlas`·`speech_set` 또는 `speech/atlas.bin`이 없어도 오류·크래시 없이 정상 로드합니다.
+   - `manifest.json`에 `speech_motion`·`speech_atlas`·`speech_set`이 선언되어 있으나 `speech/atlas.bin` 바이너리가 누락된 경우에도 로드를 중단하지 않고 경고만 기록(`ok: true`, `player.warnings` 저장)한 뒤 기본 클립을 재생하며, `playSpeechFallback()`은 `animations.talking`(없으면 `idle`)으로 안전하게 폴백합니다.
 1. **3단위 맥락 키(`A>B>C`)가 `atlas-index.json`에 없을 때**:
    - `buildSpeechSchedule`이 자동으로 2단위 전이 키 `A>B`로 폴백하여 스케줄을 만듭니다(`speech-runtime.js`).
 2. **필수 2단위 키(`A>B`)가 없거나, `SpeechPlan`·번들 무결성 검증이 실패했을 때**:

@@ -48,6 +48,13 @@ avatar.nva
 완성 MP4 또는 WebM과 BCP 47 언어 태그를 가리킵니다. 자세한 내용은
 [포맷 가이드](../docs/nva-format-guide.ko.md)와 [발화 조각 묶음 포맷](../docs/nva-speech-atlas-format.ko.md)을 참고하세요.
 
+> **안내 (발화 아틀라스는 선택 자산):** 발화 아틀라스 바이너리(`speech/atlas.bin`,
+> `speech/atlas-index.json`, `speech/neutral-head.png`)는 **선택(optional) 자산**이며
+> 이 오픈소스 저장소에는 포함되지 않습니다. 번들 제작자는 발화 아틀라스 없이
+> `idle`·`talking`·동작 클립만으로 유효한 `.nva` 번들을 만들 수 있습니다. Player는
+> `speech/atlas.bin`이나 `speech_motion`·`speech_atlas` 메타데이터가 없어도 오류 없이
+> 로드·재생하며, 발화 시 `animations.talking`(없으면 `idle`)으로 안전하게 폴백합니다.
+
 ## 최종 NVA 만들기
 
 패키징 도구는 기존 v0.2 NVA 디렉터리 또는 ZIP과 하나 이상의 완성 발화 영상을 받아
