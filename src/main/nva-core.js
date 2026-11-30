@@ -328,6 +328,34 @@ export function validateManifest(m, opts = {}) {
     const files = new Set(opts.clipFiles);
     for (const [k, a] of Object.entries(anims))
       if (a.clip && !files.has(a.clip)) E(`animation ${k}: 클립 '${a.clip}' 번들에 없음`);
+
+    // Optional v0.2 speech atlas assets: warn only (never block load) when declared but missing.
+    if (!completedMedia) {
+      const optionalSpeechPaths = new Set();
+      const collectPaths = (obj, keys, defaultAtlas) => {
+        if (typeof obj === "string" && obj.trim()) {
+          optionalSpeechPaths.add(obj.trim());
+          return;
+        }
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+        let found = false;
+        for (const key of keys) {
+          if (typeof obj[key] === "string" && obj[key].trim()) {
+            optionalSpeechPaths.add(obj[key].trim());
+            found = true;
+          }
+        }
+        if (!found && defaultAtlas) optionalSpeechPaths.add(defaultAtlas);
+      };
+      collectPaths(m.speech_motion, ["atlas", "atlas_index", "neutral_head"], "speech/atlas.bin");
+      collectPaths(m.speech_atlas, ["atlas", "bin", "atlas_index", "index", "neutral_head"], "speech/atlas.bin");
+      collectPaths(m.speech_set, ["atlas"], null);
+      for (const speechPath of optionalSpeechPaths) {
+        if (!files.has(speechPath)) {
+          W(`선택 발화 아틀라스 자산 '${speechPath}' 누락 — 무시하고 talking/idle 기본 클립으로 폴백합니다`);
+        }
+      }
+    }
   }
 
   return { ok: errors.length === 0, errors, warnings };

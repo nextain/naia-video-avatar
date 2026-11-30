@@ -47,7 +47,15 @@ avatar.nva
 The `.nva` extension is a regular ZIP archive. `manifest.json` uses
 `nva_version: "0.3"` and `profile: "completed-media"`. Every `speech_clips`
 entry references a finished MP4 or WebM with embedded audio and a BCP 47
-language tag. See [the format guide](docs/nva-format-guide.md).
+language tag. See [the format guide](docs/nva-format-guide.md) and [the speech atlas format](docs/nva-speech-atlas-format.md).
+
+> **Note (Optional speech atlas):** Speech atlas binaries (`speech/atlas.bin`,
+> `speech/atlas-index.json`, `speech/neutral-head.png`) are **optional** assets
+> and are not included in this open-source repository. Bundle authors can create
+> valid `.nva` bundles using only `idle`, `talking`, and action clips without a
+> speech atlas. The Player loads and plays bundles without error even when
+> `speech/atlas.bin` or `speech_motion`/`speech_atlas` metadata is absent,
+> safely falling back to `animations.talking` (or `idle` if unavailable).
 
 ## Build a final NVA
 
