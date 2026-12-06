@@ -30,9 +30,10 @@ test("public runtime contains only completed-media format and Player surfaces", 
     await assert.rejects(access(new URL(path, main)), /ENOENT/);
 });
 
-test("README presents NVA Avatar Player as the current product", async () => {
+test("README presents Naia Player as the current product", async () => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.match(readme, /^# NVA Avatar Player/m);
+  assert.match(readme, /^# Naia Player/m);
+  assert.match(readme, /NAIA-FORMAT-SPEC-v1\.md/);
   assert.match(readme, /completed.*speech|pre-rendered.*speech/is);
   assert.doesNotMatch(readme, /browser.*TTS|Cascade|TensorRT|TRT/is);
   assert.doesNotMatch(readme, /src\/main\/editor\.html|src\/main\/demo\.html/);
