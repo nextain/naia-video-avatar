@@ -1,17 +1,16 @@
-# NVA Avatar Player
+# Naia Player (`.naia` & `.nva` Open Format Player)
 
-English | [한국어](READMES/README.ko.md)
+English | [한국어](READMES/README.ko.md) | [`.naia` Open Format Spec (v1.0)](docs/NAIA-FORMAT-SPEC-v1.md)
 
-NVA is a ZIP-based video avatar format for GPU-free browser playback. An NVA
-v0.3 file contains completed idle, action, and speech videos plus a small JSON
-manifest. Speech videos already contain their audio, so the Player only decodes
-and plays packaged media.
+**Naia Player** is a dependency-free browser player for both:
+- **`.naia` (v1.0)**: Open AI character package bundling a CCv3 character card, embedded `.nva` video avatar, voice config, `assistant`/`roleplay` mode, and multiple virtual backdrop spaces ([full spec](docs/NAIA-FORMAT-SPEC-v1.md)).
+- **`.nva` (v0.3)**: Standalone ZIP-based video avatar format containing completed idle, action, and speech videos plus a small JSON manifest. Speech videos already contain their audio, so the Player only decodes and plays packaged media.
 
 This repository contains:
 
-- the public NVA v0.3 completed-media schema and validator;
-- a dependency-free ZIP loader;
-- a read-only web Player;
+- the public **`.naia` v1.0** open character package spec (`docs/NAIA-FORMAT-SPEC-v1.md`) and **NVA v0.3** completed-media schema/validator;
+- a dependency-free ZIP loader (`loadNaiaOrNvaBundle` / `loadNvaBundle`);
+- a read-only web **Naia Player** (`src/main/viewer.html`) with `.naia` space backdrop switching;
 - deterministic local packaging and validation tools.
 
 It intentionally does not contain avatar generation, text-to-speech, real-time
