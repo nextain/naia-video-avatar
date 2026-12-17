@@ -2,6 +2,8 @@
 
 > 참고: 이 파일이 한국어 정본 미러입니다. 영어 원문은 [README.md](../README.md)입니다.
 
+> 🌐 라이브 웹 뷰어 (`.naia` / `.nva`): **https://nextain.github.io/naia-video-avatar/src/main/viewer.html** — `.naia` 테마를 열고 패키지 배경 공간을 전환하세요, 설치 불필요.
+
 <p align="center">
   <a href="https://youtube.com/shorts/1Hjhs5X4sh4">
     <img src="../docs/assets/naia-avatar-preview.jpg" alt="나이아 아바타 각성 — 29초 론치 트레일러" width="720" />
@@ -45,18 +47,56 @@
 - 읽기 전용 웹 Player
 - 결정론적 로컬 패키징·검증 도구
 
+## `.naia` v1.0 캐릭터 테마 패키지
+
+`.nva`는 단독 애니메이션 비디오 아바타 + 립싱크 발화 묶음입니다. `.naia`는 하나의
+`.nva`에 정체성·음성·모드·가상 배경 공간을 함께 담은 휴대용 캐릭터 테마 ZIP입니다
+([전체 스펙](../docs/NAIA-FORMAT-SPEC-v1.md)).
+
+```text
+<character_id>.naia (ZIP)
+├── card.json                # SillyTavern 캐릭터 카드 V3 (CCv3) JSON
+├── theme.json               # Naia 테마 v1 메타데이터 (음성·모드·배경)
+├── <nvaModel>.nva           # 내장 단독 비디오 아바타 번들
+└── <bg_file>.{webp|png|mp4} # 가상 배경 에셋 1..20개 (16:9 .webp 권장)
+```
+
+최소 `theme.json`:
+
+```json
+{
+  "version": 1,
+  "id": "jina-studio",
+  "name": "Jina",
+  "mode": "assistant",
+  "nvaModel": "jina_anime",
+  "ttsProvider": "nextain",
+  "ttsVoice": "ko-KR-SunHiNeural",
+  "backgrounds": [
+    { "id": "office_day", "label": "Bright Office", "file": "bg_office_day.webp" },
+    { "id": "cafe_night", "label": "Night Cafe", "file": "bg_cafe_night.mp4" }
+  ]
+}
+```
+
+3층 분리: 1층 핵심 캐릭터 정체성(`.nva` + 음성 + 페르소나, 항상 활성), 2층 가상
+배경 공간(`backgrounds[]`, `Packaged space backdrop (.naia)` 선택기로 전환하는
+분위기), 3층 선택 롤플레이 시나리오(CCv3 시나리오/로어북, `assistant` 모드 기본 OFF).
+
 ## Player 실행
 
-저장소를 정적 웹 서버로 제공합니다.
+라이브 (설치 불필요): **https://nextain.github.io/naia-video-avatar/src/main/viewer.html**.
+또는 로컬 제공:
 
 ```bash
 python3 -m http.server 8099 --bind 127.0.0.1
 ```
 
-`http://127.0.0.1:8099/src/main/viewer.html`을 열고 `.nva` 파일을 선택한 뒤 포함된
-발화 영상이나 action을 재생합니다. 투명 캐릭터가 서비스 화면에서 어떻게 보이는지
-확인하도록 배경 색상이나 로컬 이미지를 고를 수 있습니다. 파일을 읽은 뒤에는 계정,
-키, 서버 애플리케이션, GPU, 네트워크 API가 필요하지 않습니다.
+`http://127.0.0.1:8099/src/main/viewer.html`을 열고 `.naia` 테마 파일을 먼저 선택하고
+(또는 `.nva` 파일), `Packaged space backdrop (.naia)` 선택기에서 패키지 배경 공간을
+전환한 뒤 포함된 발화 영상이나 action을 재생합니다. 투명 캐릭터가 서비스 화면에서
+어떻게 보이는지 확인하도록 배경 색상이나 로컬 이미지를 고를 수 있습니다. 파일을 읽은
+뒤에는 계정, 키, 서버 애플리케이션, GPU, 네트워크 API가 필요하지 않습니다.
 
 ## NVA v0.3 구조
 

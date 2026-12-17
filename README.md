@@ -1,5 +1,7 @@
 **English** | [한국어](READMES/README.ko.md) | [`.naia` Open Format Spec (v1.0)](docs/NAIA-FORMAT-SPEC-v1.md)
 
+> 🌐 Open Live Web Viewer (`.naia` / `.nva`): **https://nextain.github.io/naia-video-avatar/src/main/viewer.html** — open a `.naia` theme, switch packaged space backdrops, no install.
+
 <p align="center">
   <a href="https://youtube.com/shorts/Or5rUcF_eqo">
     <img src="docs/assets/naia-avatar-preview.jpg" alt="Naia avatar awakening — 29s launch trailer" width="720" />
@@ -51,18 +53,57 @@ This repository contains:
 - a read-only web Player (`src/main/viewer.html`) with `.naia` space backdrop switching;
 - deterministic local packaging and validation tools.
 
+## `.naia` v1.0 Character Theme Package
+
+`.nva` is the standalone animated video avatar + lip-sync speech bundle.
+`.naia` is the full portable character theme ZIP that wraps one `.nva` with
+identity, voice, mode, and virtual backdrop spaces ([full spec](docs/NAIA-FORMAT-SPEC-v1.md)).
+
+```text
+<character_id>.naia (ZIP)
+├── card.json                # SillyTavern Character Card V3 (CCv3) JSON
+├── theme.json               # Naia Theme v1 metadata (voice, mode, backdrops)
+├── <nvaModel>.nva           # embedded standalone video avatar bundle
+└── <bg_file>.{webp|png|mp4} # 1..20 virtual backdrop assets (16:9 .webp recommended)
+```
+
+Minimal `theme.json`:
+
+```json
+{
+  "version": 1,
+  "id": "jina-studio",
+  "name": "Jina",
+  "mode": "assistant",
+  "nvaModel": "jina_anime",
+  "ttsProvider": "nextain",
+  "ttsVoice": "ko-KR-SunHiNeural",
+  "backgrounds": [
+    { "id": "office_day", "label": "Bright Office", "file": "bg_office_day.webp" },
+    { "id": "cafe_night", "label": "Night Cafe", "file": "bg_cafe_night.mp4" }
+  ]
+}
+```
+
+3-layer separation: Layer 1 Core Character Identity (`.nva` + voice + persona,
+always active); Layer 2 Virtual Backdrop Spaces (`backgrounds[]`, switchable
+ambiance via the `Packaged space backdrop (.naia)` selector); Layer 3 Optional
+Roleplay Scenario (CCv3 scenario/lorebook, off by default in `assistant` mode).
+
 ## Try the Player
 
-Serve the repository with any static web server:
+Live (no install): **https://nextain.github.io/naia-video-avatar/src/main/viewer.html**.
+Or serve locally:
 
 ```bash
 python3 -m http.server 8099 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8099/src/main/viewer.html`, choose an `.nva` file, then
-play one of its packaged speech videos or actions. A background color or a
-local image can be chosen to preview the transparent character in a service
-layout. No account, key, server-side
+Open `http://127.0.0.1:8099/src/main/viewer.html`, choose a `.naia` theme file
+first (or an `.nva` file), then switch packaged space backdrops in the
+`Packaged space backdrop (.naia)` selector and play one of the packaged speech
+videos or actions. A background color or a local image can be chosen to preview
+the transparent character in a service layout. No account, key, server-side
 application, GPU, or network API is required after the file has loaded.
 
 ## NVA v0.3 layout
