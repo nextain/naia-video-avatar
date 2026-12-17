@@ -99,6 +99,10 @@ Or serve locally:
 python3 -m http.server 8099 --bind 127.0.0.1
 ```
 
+Visitors can immediately pick **Naia Theme (.naia — 3D avatar + 3 backdrop spaces)**
+or **Naia Video Avatar (.nva — standalone)** from the **`Packaged samples`** dropdown
+and click **Open selected sample**.
+
 Open `http://127.0.0.1:8099/src/main/viewer.html`, choose a `.naia` theme file
 first (or an `.nva` file), then switch packaged space backdrops in the
 `Packaged space backdrop (.naia)` selector and play one of the packaged speech

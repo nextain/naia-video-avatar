@@ -1,4 +1,13 @@
 {
   "version": "1",
-  "samples": []
+  "samples": [
+    {
+      "label": "Naia Theme (.naia — 3D avatar + 3 backdrop spaces)",
+      "url": "./naia-sample.naia"
+    },
+    {
+      "label": "Naia Video Avatar (.nva — standalone)",
+      "url": "./naia-sample.nva"
+    }
+  ]
 }

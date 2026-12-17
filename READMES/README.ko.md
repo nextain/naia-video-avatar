@@ -92,6 +92,9 @@
 python3 -m http.server 8099 --bind 127.0.0.1
 ```
 
+방문자는 **`Packaged samples`** 드롭다운에서 **Naia Theme (.naia — 3D avatar + 3 backdrop spaces)**
+또는 **Naia Video Avatar (.nva — standalone)** 을 바로 골라 **Open selected sample**을 클릭하면 됩니다.
+
 `http://127.0.0.1:8099/src/main/viewer.html`을 열고 `.naia` 테마 파일을 먼저 선택하고
 (또는 `.nva` 파일), `Packaged space backdrop (.naia)` 선택기에서 패키지 배경 공간을
 전환한 뒤 포함된 발화 영상이나 action을 재생합니다. 투명 캐릭터가 서비스 화면에서
