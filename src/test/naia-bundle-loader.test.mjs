@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadNaiaOrNvaBundle } from "../main/nva-bundle-loader.js";
+import { loadNaiaOrNvaBundle, mimeType } from "../main/nva-bundle-loader.js";
 
 function crc32(bytes) {
   let crc = 0xffffffff;
@@ -114,4 +114,91 @@ test("loadNaiaOrNvaBundle unpacks a .naia v1 package with embedded .nva, CCv3 ca
   assert.equal(loaded.backgrounds[0].blob.type, "image/webp");
   assert.equal(loaded.backgrounds[1].id, "cafe");
   assert.equal(loaded.backgrounds[1].blob.type, "image/png");
+});
+
+test("mimeType maps mp4/mp3/wav/ogg container extensions", () => {
+  assert.equal(mimeType("bg_autumn_office.mp4"), "video/mp4");
+  assert.equal(mimeType("BG_SKY_GARDEN.MP4"), "video/mp4");
+  assert.equal(mimeType("bgm_afternoon_whispers.mp3"), "audio/mpeg");
+  assert.equal(mimeType("voice-ref.MP3"), "audio/mpeg");
+  assert.equal(mimeType("sample.wav"), "audio/wav");
+  assert.equal(mimeType("sample.ogg"), "audio/ogg");
+  assert.equal(mimeType("clip.webm"), "video/webm");
+});
+
+test("loadNaiaOrNvaBundle parses .naia BGM object, bgmTrack alias, and voiceRef", async () => {
+  const innerNva = buildStoredZip({
+    "manifest.json": JSON.stringify({
+      version: "0.3",
+      meta: { name: "Naia" },
+      canvas: { width: 540, height: 960 },
+      clips: { idle: { file: "idle.mp4" } },
+    }),
+    "idle.mp4": new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]),
+  });
+
+  const naiaZip = buildStoredZip({
+    "theme.json": JSON.stringify({
+      version: 1,
+      id: "naia-sample",
+      name: "Naia",
+      mode: "assistant",
+      nvaModel: "naia",
+      ttsProvider: "nextain",
+      ttsVoice: "ko-KR-SunHiNeural",
+      backgroundVideo: "bg_autumn_office.mp4",
+      backgrounds: [
+        { id: "autumn_office", label: "Autumn Office", file: "bg_autumn_office.mp4", cue: "Warm" },
+      ],
+      bgm: { file: "bgm_afternoon_whispers.mp3", title: "Afternoon Whispers", loop: true },
+      bgmTrack: "bgm_afternoon_whispers.mp3",
+      voiceRef: "voice-ref.mp3",
+    }),
+    "card.json": JSON.stringify({
+      spec: "chara_card_v3",
+      spec_version: "3.0",
+      data: {
+        name: "Naia",
+        extensions: { naia_theme: { id: "naia-sample", mode: "assistant" } },
+      },
+    }),
+    "naia.nva": innerNva,
+    "bg_autumn_office.mp4": new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]),
+    "bgm_afternoon_whispers.mp3": new Uint8Array([0x49, 0x44, 0x33, 0x04]),
+    "voice-ref.mp3": new Uint8Array([0x49, 0x44, 0x33, 0x05]),
+  });
+
+  const loaded = await loadNaiaOrNvaBundle(new Blob([naiaZip], { type: "application/zip" }));
+  assert.equal(loaded.kind, "naia");
+  assert.equal(loaded.bgm.file, "bgm_afternoon_whispers.mp3");
+  assert.equal(loaded.bgm.title, "Afternoon Whispers");
+  assert.equal(loaded.bgm.loop, true);
+  assert.equal(loaded.bgm.blob.type, "audio/mpeg");
+  assert.equal(loaded.bgm.blob.size, 4);
+  assert.equal(loaded.voiceRef.file, "voice-ref.mp3");
+  assert.equal(loaded.voiceRef.blob.type, "audio/mpeg");
+  assert.equal(loaded.backgrounds[0].blob.type, "video/mp4");
+});
+
+test("loadNaiaOrNvaBundle returns null bgm/voiceRef when the theme omits them", async () => {
+  const innerNva = buildStoredZip({
+    "manifest.json": JSON.stringify({
+      version: "0.3",
+      meta: { name: "Solo" },
+      canvas: { width: 512, height: 512 },
+      clips: { idle: { file: "idle.mp4" } },
+    }),
+    "idle.mp4": new Uint8Array([1, 2, 3, 4]),
+  });
+  const naiaZip = buildStoredZip({
+    "theme.json": JSON.stringify({
+      version: 1, id: "solo", name: "Solo", nvaModel: "solo",
+      ttsProvider: "nextain", ttsVoice: "v",
+    }),
+    "solo.nva": innerNva,
+  });
+  const loaded = await loadNaiaOrNvaBundle(new Blob([naiaZip], { type: "application/zip" }));
+  assert.equal(loaded.kind, "naia");
+  assert.equal(loaded.bgm, null);
+  assert.equal(loaded.voiceRef, null);
 });

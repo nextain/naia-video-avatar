@@ -30,7 +30,9 @@ All entries MUST use flat, safe filenames (no `..`, leading `/`, or backslashes)
 ├── card.json                # SillyTavern Character Card V3 (CCv3) JSON (optional if theme.json present)
 ├── theme.json               # Naia Theme v1 metadata (optional if card.json data.extensions.naia_theme present)
 ├── <nvaModel>.nva           # Standalone Naia Video Avatar bundle
-└── <bg_file>.{webp|png|mp4} # 1..20 virtual backdrop assets (16:9 .webp recommended default)
+├── <bg_file>.{webp|png|mp4} # 1..20 virtual backdrop assets (16:9 .webp recommended default)
+├── <bgm_file>.mp3           # optional theme BGM loop (theme.json `bgm` / `bgmTrack`)
+└── voice-ref.mp3            # optional reference voice sample (theme.json `voiceRef`)
 ```
 
 ---
@@ -76,6 +78,8 @@ All entries MUST use flat, safe filenames (no `..`, leading `/`, or backslashes)
 | `ttsVoice` | `string` | Yes | Voice ID or registered custom voice reference |
 | `backgroundVideo` | `string` | No | Default backdrop filename (image or video) |
 | `backgrounds` | `Array<Scene>` (max 20) | No | `{ id, label, file, cue? }` list of switchable backdrops |
+| `bgm` | `{ file, title?, loop? }` | No | Optional theme background music (e.g. `{ "file": "bgm.mp3", "title": "Afternoon Whispers", "loop": true }`). `bgmTrack: "<file>"` is accepted as a legacy filename-only alias |
+| `voiceRef` | `string` | No | Optional reference voice sample filename (e.g. original TTS `mp3` used to render `speech_clips`) |
 
 ---
 

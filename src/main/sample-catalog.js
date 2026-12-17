@@ -33,6 +33,28 @@ function checkedResponseUrl(response, requested, pageUrl) {
   return sameOriginHttpUrl(response.url || requested.href, requested, pageUrl);
 }
 
+export function validateDefaultBackdrops(value, { catalogUrl, pageUrl }) {
+  const catalog = sameOriginHttpUrl(catalogUrl, pageUrl, pageUrl);
+  const list = value?.defaultBackdrops ?? [];
+  if (!Array.isArray(list) || list.length > MAX_SAMPLES) {
+    throw new Error("invalid default backdrops");
+  }
+  const ids = new Set();
+  return list.map((bg) => {
+    if (!bg || typeof bg !== "object" || Array.isArray(bg)
+        || typeof bg.label !== "string" || !bg.label.trim()
+        || bg.label.length > MAX_LABEL_LENGTH || typeof bg.url !== "string"
+        || bg.url.length > 512) {
+      throw new Error("invalid default backdrop entry");
+    }
+    const id = typeof bg.id === "string" && bg.id.trim() ? bg.id.trim() : bg.label.trim();
+    if (ids.has(id)) throw new Error(`duplicate backdrop id: ${id}`);
+    ids.add(id);
+    const cue = typeof bg.cue === "string" ? bg.cue.slice(0, 200) : "";
+    return { id, label: bg.label.trim(), cue, url: sameOriginHttpUrl(bg.url, catalog, pageUrl).href };
+  });
+}
+
 export function validateSampleCatalog(value, { catalogUrl, pageUrl }) {
   const catalog = sameOriginHttpUrl(catalogUrl, pageUrl, pageUrl);
   if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== "1"
@@ -75,6 +97,50 @@ export async function loadSampleCatalog(catalogUrl, {
     throw new Error("sample catalog is not valid UTF-8 JSON");
   }
   return validateSampleCatalog(value, { catalogUrl: finalUrl.href, pageUrl });
+}
+
+export async function loadDefaultBackdrops(catalogUrl, {
+  pageUrl = globalThis.location?.href,
+  fetchImpl = globalThis.fetch,
+  maxBytes = DEFAULT_MAX_CATALOG_BYTES,
+  signal,
+} = {}) {
+  if (!pageUrl || typeof fetchImpl !== "function") throw new Error("catalog loading is unavailable");
+  const requested = sameOriginHttpUrl(catalogUrl, pageUrl, pageUrl);
+  const response = await fetchImpl(requested.href, {
+    credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+  });
+  const finalUrl = checkedResponseUrl(response, requested, pageUrl);
+  const bytes = await boundedBytes(response, maxBytes);
+  let value;
+  try {
+    value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new Error("sample catalog is not valid UTF-8 JSON");
+  }
+  return validateDefaultBackdrops(value, { catalogUrl: finalUrl.href, pageUrl });
+}
+
+export async function fetchBackdropBlob(backdropUrl, {
+  pageUrl = globalThis.location?.href,
+  fetchImpl = globalThis.fetch,
+  maxBytes = DEFAULT_MAX_NVA_BYTES,
+  signal,
+} = {}) {
+  if (!pageUrl || typeof fetchImpl !== "function") throw new Error("backdrop loading is unavailable");
+  const requested = sameOriginHttpUrl(backdropUrl, pageUrl, pageUrl);
+  const response = await fetchImpl(requested.href, {
+    credentials: "same-origin", cache: "no-store", redirect: "error", signal,
+  });
+  checkedResponseUrl(response, requested, pageUrl);
+  const bytes = await boundedBytes(response, maxBytes);
+  if (!bytes.byteLength) throw new Error("backdrop is empty");
+  const lower = requested.pathname.toLowerCase();
+  const type = lower.endsWith(".mp4") ? "video/mp4"
+    : lower.endsWith(".webm") ? "video/webm"
+    : lower.endsWith(".png") ? "image/png"
+    : lower.endsWith(".webp") ? "image/webp" : "video/mp4";
+  return new Blob([bytes], { type });
 }
 
 export async function fetchNvaSample(sampleUrl, {

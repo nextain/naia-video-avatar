@@ -19,10 +19,14 @@ function mimeType(path) {
   if (/\.png$/i.test(path)) return "image/png";
   if (/\.jpe?g$/i.test(path)) return "image/jpeg";
   if (/\.json$/i.test(path)) return "application/json";
+  if (/\.mp3$/i.test(path)) return "audio/mpeg";
   if (/\.wav$/i.test(path)) return "audio/wav";
+  if (/\.ogg$/i.test(path)) return "audio/ogg";
   if (/\.nva$/i.test(path)) return "application/zip";
   return "application/octet-stream";
 }
+
+export { mimeType };
 
 function findEocd(view) {
   const minimum = Math.max(0, view.byteLength - 65_557);
@@ -176,7 +180,7 @@ export async function loadNaiaOrNvaBundle(file, opts = {}) {
   // Standard standalone .nva archive
   if (paths.has("manifest.json")) {
     const nva = await loadNvaBundle(file, opts);
-    return { kind: "nva", theme: null, card: null, backgrounds: [], ...nva };
+    return { kind: "nva", theme: null, card: null, backgrounds: [], bgm: null, voiceRef: null, ...nva };
   }
 
   // .naia v1 character package
@@ -246,11 +250,38 @@ export async function loadNaiaOrNvaBundle(file, opts = {}) {
     });
   }
 
+  // Optional theme BGM: { file, title, loop } object or legacy bgmTrack filename.
+  let bgm = null;
+  const bgmDecl = (theme.bgm && typeof theme.bgm === "object" ? theme.bgm : null);
+  const bgmFile = (bgmDecl && typeof bgmDecl.file === "string" && bgmDecl.file)
+    || (typeof theme.bgmTrack === "string" && theme.bgmTrack)
+    || (typeof theme.bgm === "string" && theme.bgm)
+    || null;
+  if (bgmFile && extracted.has(bgmFile)) {
+    bgm = {
+      file: bgmFile,
+      title: (bgmDecl && typeof bgmDecl.title === "string" && bgmDecl.title) || bgmFile,
+      loop: bgmDecl ? bgmDecl.loop !== false : true,
+      blob: new Blob([extracted.get(bgmFile)], { type: mimeType(bgmFile) }),
+    };
+  }
+
+  // Optional voice reference sample (e.g. original TTS mp3 used for speech clips).
+  let voiceRef = null;
+  if (typeof theme.voiceRef === "string" && extracted.has(theme.voiceRef)) {
+    voiceRef = {
+      file: theme.voiceRef,
+      blob: new Blob([extracted.get(theme.voiceRef)], { type: mimeType(theme.voiceRef) }),
+    };
+  }
+
   return {
     kind: "naia",
     theme,
     card,
     backgrounds,
+    bgm,
+    voiceRef,
     ...nvaBundle,
   };
 }

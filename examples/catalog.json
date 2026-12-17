@@ -2,12 +2,38 @@
   "version": "1",
   "samples": [
     {
-      "label": "Naia Theme (.naia — 3D avatar + 3 backdrop spaces)",
+      "label": "Naia Theme (.naia — 3D avatar + 4 MP4 spaces + BGM)",
       "url": "./naia-sample.naia"
     },
     {
       "label": "Naia Video Avatar (.nva — standalone)",
       "url": "./naia-sample.nva"
+    }
+  ],
+  "defaultBackdrops": [
+    {
+      "id": "autumn_office",
+      "label": "Autumn Office",
+      "cue": "Warm afternoon workspace",
+      "url": "./backdrops/bg_autumn_office.mp4"
+    },
+    {
+      "id": "rainy_studio",
+      "label": "Rainy Studio",
+      "cue": "Cozy rainy focus",
+      "url": "./backdrops/bg_rainy_studio.mp4"
+    },
+    {
+      "id": "starlight_lake",
+      "label": "Starlight Lake",
+      "cue": "Calm night reflection",
+      "url": "./backdrops/bg_starlight_lake.mp4"
+    },
+    {
+      "id": "sky_garden",
+      "label": "Sky Garden",
+      "cue": "Fresh daytime breeze",
+      "url": "./backdrops/bg_sky_garden.mp4"
     }
   ]
 }

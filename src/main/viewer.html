@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Naia Player (.naia / .nva)</title>
 <style>
   :root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#172033;background:#f5f6f8}
   *{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,select{font:inherit}
-  header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid #e4e7ec;background:#fff}
+  header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #e4e7ec;background:#fff}
   .brand{font-weight:750;letter-spacing:-.02em}.version{font-size:12px;color:#667085;background:#f2f4f7;border-radius:99px;padding:5px 9px}
-  .layout{max-width:1180px;margin:auto;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+  .layout{max-width:1180px;margin:auto;padding:14px 20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
   .stage-card,.panel{background:#fff;border:1px solid #e4e7ec;border-radius:16px;box-shadow:0 2px 8px #1018280a}
-  .stage-card{padding:18px}.stage{position:relative;min-height:620px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#e9edf3 center/cover no-repeat;transition:background-color .2s}
+  .stage-card{padding:12px}.stage{position:relative;min-height:560px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#101722 center/cover no-repeat;transition:background-color .2s}
   .stage-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
-  .media{position:relative;z-index:1;display:block;max-width:100%;max-height:620px;filter:drop-shadow(0 18px 24px #10182824)}
-  .panel{padding:20px;align-self:start}.panel h1{font-size:20px;margin:0 0 6px}.sub{font-size:13px;color:#667085;margin:0 0 20px;line-height:1.5}
-  label{display:block;font-size:12px;font-weight:650;color:#475467;margin:14px 0 6px}input,select,button{width:100%}
-  input[type=file],select{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:9px;color:#344054}
-  button{margin-top:10px;border:0;border-radius:9px;padding:10px 12px;background:#6d5ce7;color:#fff;font-weight:650;cursor:pointer}button.secondary{background:#f2f4f7;color:#344054}button:disabled{opacity:.45;cursor:default}
-  .section{padding-top:12px;margin-top:16px;border-top:1px solid #eaecf0}.background-row{display:grid;grid-template-columns:52px 1fr;gap:8px}.background-row input{height:40px;border:1px solid #d0d5dd;border-radius:9px;padding:3px;background:#fff}
-  #status{font-size:12px;line-height:1.5;color:#475467;background:#f8f9fb;border-radius:9px;padding:10px;margin-top:16px;min-height:54px}
-  @media(max-width:820px){header{padding:0 18px}.layout{grid-template-columns:1fr;padding:16px}.panel{grid-row:1}.stage{min-height:460px}.media{max-height:460px}}
+  .media{position:relative;z-index:1;display:block;max-width:100%;max-height:600px;filter:drop-shadow(0 18px 24px #10182824)}
+  .panel{padding:14px 16px;align-self:start}.panel h1{font-size:17px;margin:0}.sub{font-size:12px;color:#667085;margin:2px 0 8px;line-height:1.4}
+  label{display:block;font-size:11px;font-weight:650;color:#475467;margin:8px 0 4px}input,select,button{width:100%}
+  input[type=file],select{border:1px solid #d0d5dd;background:#fff;border-radius:8px;padding:6px 8px;color:#344054;font-size:13px}
+  button{margin-top:6px;border:0;border-radius:8px;padding:8px 10px;background:#6d5ce7;color:#fff;font-weight:650;cursor:pointer;font-size:13px}button.secondary{background:#f2f4f7;color:#344054}button:disabled{opacity:.45;cursor:default}
+  .sample-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sample-row button{margin-top:6px}
+  #themeBadge{font-size:12px;line-height:1.45;color:#344054;background:#f8f9fb;border:1px solid #eaecf0;border-radius:8px;padding:6px 8px;margin-top:8px;min-height:30px}
+  .bgm-row{display:grid;grid-template-columns:86px 1fr 86px;gap:6px;align-items:center}.bgm-row button{margin-top:0}
+  #bgmTrack{font-size:12px;color:#344054;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bgmVolume{width:100%;padding:0}
+  .speech-row{display:grid;grid-template-columns:1fr 92px 92px;gap:6px;align-items:end}.speech-row button{margin-top:0}
+  .action-row{display:grid;grid-template-columns:1fr 92px 64px;gap:6px;align-items:end}.action-row button{margin-top:0}
+  #status{font-size:12px;line-height:1.4;color:#475467;background:#f8f9fb;border-radius:8px;padding:6px 8px;margin-top:8px;min-height:30px}
+  details#advancedTools{margin-top:8px;font-size:12px;color:#475467}details#advancedTools summary{cursor:pointer;font-weight:650}
+  .background-row{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-top:6px}.background-row input{height:36px;border:1px solid #d0d5dd;border-radius:8px;padding:3px;background:#fff}
+  @media(max-width:820px){header{padding:0 14px}.layout{grid-template-columns:1fr;padding:12px}.panel{grid-row:1}.stage{min-height:420px}.media{max-height:420px}.speech-row,.action-row{grid-template-columns:1fr 1fr}.bgm-row{grid-template-columns:80px 1fr 80px}}
 </style>
 </head>
 <body>
@@ -29,37 +38,51 @@
 <section class="stage-card"><div id="stage" class="stage"><video id="animation" class="media" playsinline></video></div></section>
 <aside class="panel">
   <h1>Naia Player</h1>
-  <p class="sub">Open a .naia character package or .nva avatar to preview packaged speech, actions, and virtual backdrop spaces.</p>
-  <label for="nvaFile">NAIA / NVA file</label>
-  <input id="nvaFile" type="file" accept=".naia,.nva,.zip,application/zip">
-  <label for="sample">Packaged samples</label>
-  <select id="sample" disabled><option value="">Loading sample catalog…</option></select>
-  <button id="loadSample" class="secondary" disabled>Open selected sample</button>
+  <p class="sub">Real theme (.naia) &amp; avatar (.nva): MP4 spaces, lip-synced speech, BGM.</p>
+  <div class="sample-row">
+    <button id="sampleNaia" type="button">Naia Theme (.naia)</button>
+    <button id="sampleNva" type="button" class="secondary">Naia Avatar (.nva)</button>
+  </div>
+  <select id="sample" aria-label="Packaged samples" style="margin-top:6px" disabled><option value="">Loading sample catalog…</option></select>
+  <div id="themeBadge">Loading…</div>
 
-  <div class="section">
-    <label for="backgroundColor">Preview background</label>
+  <label for="naiaScene">Motion Backdrop (.mp4)</label>
+  <select id="naiaScene" disabled><option value="">No packaged spaces</option></select>
+
+  <label>BGM</label>
+  <div class="bgm-row">
+    <button id="bgmToggle" type="button" disabled>Play BGM</button>
+    <span id="bgmTrack">No BGM</span>
+    <input id="bgmVolume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="BGM volume" disabled>
+  </div>
+  <audio id="bgmAudio" loop preload="auto"></audio>
+
+  <label for="speechClip">Speech (Lip-Sync)</label>
+  <div class="speech-row">
+    <select id="speechClip" disabled><option value="">No speech videos</option></select>
+    <button id="playSpeech" disabled>Play speech</button>
+    <button id="playTalking" class="secondary" disabled>Talking loop</button>
+  </div>
+
+  <label for="action">Actions (Motions)</label>
+  <div class="action-row">
+    <select id="action" disabled><option value="">No actions</option></select>
+    <button id="playAction" class="secondary" disabled>Play action</button>
+    <button id="stop" class="secondary" disabled>Idle</button>
+  </div>
+
+  <div id="status">Choose an NVA avatar.</div>
+
+  <details id="advancedTools"><summary>Custom file &amp; background override</summary>
+    <label for="nvaFile">Upload local .naia / .nva file</label>
+    <input id="nvaFile" type="file" accept=".naia,.nva,.zip,application/zip">
+    <label for="backgroundColor">Preview background color / image override</label>
     <div class="background-row">
-      <input id="backgroundColor" type="color" value="#e9edf3" aria-label="Background color">
+      <input id="backgroundColor" type="color" value="#101722" aria-label="Background color">
       <input id="backgroundImage" type="file" accept="image/*" aria-label="Background image">
     </div>
     <button id="clearBackground" class="secondary" type="button">Clear background image</button>
-    <label for="naiaScene">Packaged space backdrop (.naia)</label>
-    <select id="naiaScene" disabled><option value="">No packaged spaces</option></select>
-  </div>
-
-  <div class="section">
-    <label for="speechClip">Pre-rendered speech video</label>
-    <select id="speechClip" disabled><option value="">No speech videos loaded</option></select>
-    <button id="playSpeech" disabled>Play packaged speech</button>
-    <button id="playTalking" class="secondary" disabled>Play talking loop</button>
-  </div>
-  <div class="section">
-    <label for="action">NVA action</label>
-    <select id="action" disabled><option value="">No actions loaded</option></select>
-    <button id="playAction" class="secondary" disabled>Play action</button>
-  </div>
-  <button id="stop" class="secondary" disabled>Stop and return to idle</button>
-  <div id="status">Choose an NVA avatar.</div>
+  </details>
 </aside>
 </div>
 <script type="module">
@@ -67,14 +90,17 @@ import { LoadCoordinator } from "./load-coordinator.js";
 import { loadNaiaOrNvaBundle } from "./nva-bundle-loader.js";
 import { NvaAnimationPlayer } from "./nva-animation-player.js";
 import { StageBackground } from "./stage-background.js";
-import { fetchNvaSample, loadSampleCatalog } from "./sample-catalog.js";
+import { fetchBackdropBlob, fetchNvaSample, loadDefaultBackdrops, loadSampleCatalog } from "./sample-catalog.js";
 
 const get = (id) => document.getElementById(id);
 const avatarLoads = new LoadCoordinator();
 let bundle = null;
 let animationPlayer = null;
 let playRequest = 0;
+let bgmUrl = null;
+let defaultBackdropCache = [];
 const stageBackground = new StageBackground(get("stage"));
+get("bgmAudio").volume = 0.35;
 
 function setStatus(message, error = false) {
   get("status").textContent = message;
@@ -103,6 +129,68 @@ function selectOptions(items, emptyText) {
     option.textContent = item.label;
     return option;
   });
+}
+
+function stopBgm() {
+  const audio = get("bgmAudio");
+  try { audio.pause(); } catch { /* ignore */ }
+  try { audio.removeAttribute("src"); audio.load?.(); } catch { /* ignore */ }
+  if (bgmUrl) { try { URL.revokeObjectURL(bgmUrl); } catch { /* ignore */ } bgmUrl = null; }
+  get("bgmToggle").disabled = true;
+  get("bgmToggle").textContent = "Play BGM";
+  get("bgmVolume").disabled = true;
+  get("bgmTrack").textContent = "No BGM";
+}
+
+function setupBgm(bgm) {
+  stopBgm();
+  if (!bgm?.blob) return;
+  bgmUrl = URL.createObjectURL(bgm.blob);
+  const audio = get("bgmAudio");
+  audio.src = bgmUrl;
+  audio.loop = bgm.loop !== false;
+  get("bgmTrack").textContent = bgm.title || bgm.file || "BGM";
+  get("bgmToggle").disabled = false;
+  get("bgmVolume").disabled = false;
+  const attempt = audio.play?.();
+  if (attempt?.then) {
+    attempt.then(() => { get("bgmToggle").textContent = "Pause BGM"; })
+      .catch(() => { setStatus("BGM ready — Click Play BGM to start audio."); });
+  }
+}
+
+function renderThemeBadge(loadedBundle, loaded) {
+  const badge = get("themeBadge");
+  if (loadedBundle?.kind === "naia") {
+    const name = loadedBundle.theme?.name || bundle?.manifest?.meta?.name || "Naia";
+    const mode = loadedBundle.theme?.mode || "assistant";
+    const spaces = loadedBundle.backgrounds?.length ?? 0;
+    const cardName = loadedBundle.card?.data?.name;
+    const cardDesc = loadedBundle.card?.data?.description || loadedBundle.card?.data?.personality || "";
+    const oneLine = cardDesc ? ` — ${String(cardDesc).slice(0, 90)}` : "";
+    badge.textContent = `${name} · mode: ${mode}${cardName && cardName !== name ? ` · card: ${cardName}` : ""}${oneLine} · ${spaces} MP4 spaces · ${loadedBundle.bgm ? "BGM" : "no BGM"} · ${loaded.speechClips.length} speech · ${loaded.actions.length} actions`;
+  } else {
+    const spaces = (loadedBundle?.backgrounds?.length || defaultBackdropCache.length || 0);
+    badge.textContent = `Naia Avatar (.nva standalone) · ${spaces} MP4 spaces · ${loaded.speechClips.length} speech · ${loaded.actions.length} actions`;
+  }
+}
+
+async function resolveNvaBackdrops() {
+  if (defaultBackdropCache.length) return defaultBackdropCache;
+  try {
+    const catalogUrl = new URLSearchParams(location.search).get("catalog")
+      || new URL("../../examples/catalog.json", location.href).href;
+    const entries = await loadDefaultBackdrops(catalogUrl);
+    const out = [];
+    for (const entry of entries) {
+      try {
+        const blob = await fetchBackdropBlob(entry.url);
+        out.push({ id: entry.id, label: entry.label, cue: entry.cue, file: entry.url.split("/").pop(), blob });
+      } catch { /* skip one broken backdrop */ }
+    }
+    defaultBackdropCache = out;
+  } catch { /* no default backdrops */ }
+  return defaultBackdropCache;
 }
 
 async function restoreIdle(message = "Idle restored.", request = undefined, isError = false) {
@@ -135,16 +223,24 @@ async function openNva(loadSource, label) {
     await animationPlayer.playIdle().catch(() => {});
     get("animation").style.aspectRatio = `${bundle.manifest.canvas.width}/${bundle.manifest.canvas.height}`;
 
+    let spaces = loadedBundle.backgrounds || [];
+    if (loadedBundle.kind === "nva") {
+      const fallback = await resolveNvaBackdrops();
+      if (!avatarLoads.isCurrent(generation)) return;
+      if (!spaces.length && fallback.length) spaces = fallback;
+      loadedBundle.backgrounds = spaces;
+    }
     const sceneSelect = get("naiaScene");
-    const sceneItems = (loadedBundle.backgrounds || []).map((bg) => ({
+    const sceneItems = spaces.map((bg) => ({
       key: bg.id,
       label: bg.cue ? `${bg.label} — ${bg.cue}` : bg.label,
     }));
     sceneSelect.replaceChildren(...selectOptions(sceneItems, "No packaged spaces"));
     sceneSelect.disabled = !sceneItems.length;
-    if (loadedBundle.backgrounds?.length) {
-      applySpaceBackdrop(loadedBundle.backgrounds[0]);
-    }
+    if (spaces.length) applySpaceBackdrop(spaces[0]);
+
+    if (loadedBundle.kind === "naia" && loadedBundle.bgm) setupBgm(loadedBundle.bgm);
+    else stopBgm();
 
     get("speechClip").replaceChildren(...selectOptions(loaded.speechClips, "No packaged speech videos"));
     get("speechClip").disabled = !loaded.speechClips.length;
@@ -154,15 +250,18 @@ async function openNva(loadSource, label) {
     get("playAction").disabled = !loaded.actions.length;
     get("playTalking").disabled = !loaded.talking;
     get("stop").disabled = false;
+    renderThemeBadge(loadedBundle, loaded);
     const avatarName = loadedBundle.theme?.name || bundle.manifest.meta?.name || label;
     const modeSuffix = loadedBundle.theme?.mode ? ` · mode: ${loadedBundle.theme.mode}` : "";
     const spaceSuffix = sceneItems.length ? ` · ${sceneItems.length} spaces` : "";
-    setStatus(`Ready · ${avatarName}${modeSuffix}${spaceSuffix} · ${loaded.speechClips.length} speech · ${loaded.actions.length} actions`);
+    const bgmSuffix = loadedBundle.bgm ? " · BGM" : "";
+    setStatus(`Ready · ${avatarName}${modeSuffix}${spaceSuffix}${bgmSuffix} · ${loaded.speechClips.length} speech · ${loaded.actions.length} actions`);
   } catch (error) {
     if (avatarLoads.isCurrent(generation) && error.name !== "AbortError") {
       animationPlayer?.dispose();
       animationPlayer = null;
       bundle = null;
+      stopBgm();
       get("speechClip").replaceChildren(...selectOptions([], "No speech videos loaded"));
       get("action").replaceChildren(...selectOptions([], "No actions loaded"));
       setStatus(`Blocked: ${error.message}`, true);
@@ -170,22 +269,48 @@ async function openNva(loadSource, label) {
   }
 }
 
+function sampleUrlByKind(kind) {
+  const options = [...get("sample").options];
+  const match = options.find((o) => kind === "naia" ? /\.naia$/i.test(o.value) : /\.nva$/i.test(o.value));
+  return match || null;
+}
+
+function openSampleByKind(kind) {
+  const option = sampleUrlByKind(kind);
+  if (!option?.value) { setStatus(`Sample ${kind} is not in the catalog yet.`, true); return; }
+  get("sample").value = option.value;
+  get("sampleNaia").classList.toggle("secondary", kind !== "naia");
+  get("sampleNva").classList.toggle("secondary", kind !== "nva");
+  void openNva((signal) => fetchNvaSample(option.value, { signal }), option.textContent);
+}
+
+get("sampleNaia").addEventListener("click", () => openSampleByKind("naia"));
+get("sampleNva").addEventListener("click", () => openSampleByKind("nva"));
 get("nvaFile").addEventListener("change", () => {
   const file = get("nvaFile").files[0];
   if (file) void openNva(async () => file, file.name);
 });
 get("naiaScene").addEventListener("change", () => {
   const id = get("naiaScene").value;
-  const match = bundle?.backgrounds?.find((bg) => bg.id === id);
+  const match = bundle?.backgrounds?.find((bg) => bg.id === id) || defaultBackdropCache.find((bg) => bg.id === id);
   if (match) {
     applySpaceBackdrop(match);
     setStatus(`Space backdrop switched: ${match.label}`);
   }
 });
-get("loadSample").addEventListener("click", () => {
+get("sample").addEventListener("change", () => {
   const option = get("sample").selectedOptions[0];
   if (option?.value) void openNva((signal) => fetchNvaSample(option.value, { signal }), option.textContent);
 });
+get("bgmToggle").addEventListener("click", async () => {
+  const audio = get("bgmAudio");
+  if (!audio.src) return;
+  try {
+    if (audio.paused) { await audio.play(); get("bgmToggle").textContent = "Pause BGM"; }
+    else { audio.pause(); get("bgmToggle").textContent = "Play BGM"; }
+  } catch { setStatus("Click Play BGM to start audio."); }
+});
+get("bgmVolume").addEventListener("input", () => { get("bgmAudio").volume = Number(get("bgmVolume").value); });
 get("playSpeech").addEventListener("click", async () => {
   const request = ++playRequest;
   try {
@@ -250,7 +375,6 @@ async function prepareSampleCatalog() {
       return option;
     }));
     get("sample").disabled = !samples.length;
-    get("loadSample").disabled = !samples.length;
     const autoload = new URLSearchParams(location.search).get("autoload") !== "0";
     if (autoload && samples.length) {
       get("sample").value = samples[0].url;
@@ -267,6 +391,7 @@ window.addEventListener("beforeunload", () => {
   avatarLoads.cancel();
   animationPlayer?.dispose();
   stageBackground.dispose();
+  stopBgm();
 });
 </script>
 </body>
