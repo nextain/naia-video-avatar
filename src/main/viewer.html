@@ -275,12 +275,20 @@ function sampleUrlByKind(kind) {
   return match || null;
 }
 
+function kindFromSampleValue(value) {
+  return /\.naia$/i.test(value || "") ? "naia" : "nva";
+}
+
+function syncSampleButtons(kind) {
+  get("sampleNaia").classList.toggle("secondary", kind !== "naia");
+  get("sampleNva").classList.toggle("secondary", kind !== "nva");
+}
+
 function openSampleByKind(kind) {
   const option = sampleUrlByKind(kind);
   if (!option?.value) { setStatus(`Sample ${kind} is not in the catalog yet.`, true); return; }
   get("sample").value = option.value;
-  get("sampleNaia").classList.toggle("secondary", kind !== "naia");
-  get("sampleNva").classList.toggle("secondary", kind !== "nva");
+  syncSampleButtons(kind);
   void openNva((signal) => fetchNvaSample(option.value, { signal }), option.textContent);
 }
 
@@ -300,7 +308,10 @@ get("naiaScene").addEventListener("change", () => {
 });
 get("sample").addEventListener("change", () => {
   const option = get("sample").selectedOptions[0];
-  if (option?.value) void openNva((signal) => fetchNvaSample(option.value, { signal }), option.textContent);
+  if (option?.value) {
+    syncSampleButtons(kindFromSampleValue(option.value));
+    void openNva((signal) => fetchNvaSample(option.value, { signal }), option.textContent);
+  }
 });
 get("bgmToggle").addEventListener("click", async () => {
   const audio = get("bgmAudio");
@@ -378,6 +389,7 @@ async function prepareSampleCatalog() {
     const autoload = new URLSearchParams(location.search).get("autoload") !== "0";
     if (autoload && samples.length) {
       get("sample").value = samples[0].url;
+      syncSampleButtons(kindFromSampleValue(samples[0].url));
       void openNva((signal) => fetchNvaSample(samples[0].url, { signal }), samples[0].label);
     }
   } catch (error) {
