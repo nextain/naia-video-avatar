@@ -11,8 +11,9 @@
   .brand{font-weight:750;letter-spacing:-.02em}.version{font-size:12px;color:#667085;background:#f2f4f7;border-radius:99px;padding:5px 9px}
   .layout{max-width:1180px;margin:auto;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
   .stage-card,.panel{background:#fff;border:1px solid #e4e7ec;border-radius:16px;box-shadow:0 2px 8px #1018280a}
-  .stage-card{padding:18px}.stage{min-height:620px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#e9edf3 center/cover no-repeat;transition:background-color .2s}
-  .media{display:block;max-width:100%;max-height:620px;filter:drop-shadow(0 18px 24px #10182824)}
+  .stage-card{padding:18px}.stage{position:relative;min-height:620px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#e9edf3 center/cover no-repeat;transition:background-color .2s}
+  .stage-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
+  .media{position:relative;z-index:1;display:block;max-width:100%;max-height:620px;filter:drop-shadow(0 18px 24px #10182824)}
   .panel{padding:20px;align-self:start}.panel h1{font-size:20px;margin:0 0 6px}.sub{font-size:13px;color:#667085;margin:0 0 20px;line-height:1.5}
   label{display:block;font-size:12px;font-weight:650;color:#475467;margin:14px 0 6px}input,select,button{width:100%}
   input[type=file],select{border:1px solid #d0d5dd;background:#fff;border-radius:9px;padding:9px;color:#344054}
@@ -80,6 +81,15 @@ function setStatus(message, error = false) {
   get("status").style.color = error ? "#ff8d8d" : "#aebbd0";
 }
 
+function applySpaceBackdrop(bg) {
+  if (!bg?.blob) return;
+  try {
+    stageBackground.setMedia(bg.blob);
+  } catch (error) {
+    setStatus(`Space backdrop blocked: ${error.message}`, true);
+  }
+}
+
 function selectOptions(items, emptyText) {
   if (!items.length) {
     const option = document.createElement("option");
@@ -133,10 +143,7 @@ async function openNva(loadSource, label) {
     sceneSelect.replaceChildren(...selectOptions(sceneItems, "No packaged spaces"));
     sceneSelect.disabled = !sceneItems.length;
     if (loadedBundle.backgrounds?.length) {
-      const firstBg = loadedBundle.backgrounds[0];
-      if (firstBg?.blob?.type?.startsWith("image/")) {
-        stageBackground.setImage(firstBg.blob);
-      }
+      applySpaceBackdrop(loadedBundle.backgrounds[0]);
     }
 
     get("speechClip").replaceChildren(...selectOptions(loaded.speechClips, "No packaged speech videos"));
@@ -170,8 +177,8 @@ get("nvaFile").addEventListener("change", () => {
 get("naiaScene").addEventListener("change", () => {
   const id = get("naiaScene").value;
   const match = bundle?.backgrounds?.find((bg) => bg.id === id);
-  if (match?.blob?.type?.startsWith("image/")) {
-    stageBackground.setImage(match.blob);
+  if (match) {
+    applySpaceBackdrop(match);
     setStatus(`Space backdrop switched: ${match.label}`);
   }
 });
@@ -244,6 +251,11 @@ async function prepareSampleCatalog() {
     }));
     get("sample").disabled = !samples.length;
     get("loadSample").disabled = !samples.length;
+    const autoload = new URLSearchParams(location.search).get("autoload") !== "0";
+    if (autoload && samples.length) {
+      get("sample").value = samples[0].url;
+      void openNva((signal) => fetchNvaSample(samples[0].url, { signal }), samples[0].label);
+    }
   } catch (error) {
     get("sample").replaceChildren(...selectOptions([], "Samples unavailable — use file picker"));
     setStatus(`Sample catalog blocked: ${error.message}. You can still open a local file.`, true);
