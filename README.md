@@ -1,20 +1,55 @@
-# Naia Player (`.naia` & `.nva` Open Format Player)
+**English** | [한국어](READMES/README.ko.md) | [`.naia` Open Format Spec (v1.0)](docs/NAIA-FORMAT-SPEC-v1.md)
 
-English | [한국어](READMES/README.ko.md) | [`.naia` Open Format Spec (v1.0)](docs/NAIA-FORMAT-SPEC-v1.md)
+<p align="center">
+  <a href="https://youtube.com/shorts/Or5rUcF_eqo">
+    <img src="docs/assets/naia-avatar-preview.jpg" alt="Naia avatar awakening — 29s launch trailer" width="720" />
+  </a>
+  <br />
+  <a href="https://youtube.com/shorts/Or5rUcF_eqo">▶ Watch 29s Launch Trailer</a>
+</p>
 
-**Naia Player** is a dependency-free browser player for both:
+<p align="center">
+  <a href="https://github.com/nextain/naia-video-avatar/blob/main/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue" /></a>
+  <a href="https://www.naia.land/en"><img alt="Live web app" src="https://img.shields.io/badge/live%20web%20app-www.naia.land%2Fen-2563EB" /></a>
+  <a href="https://github.com/nextain/naia-video-avatar/blob/main/docs/NAIA-FORMAT-SPEC-v1.md"><img alt=".naia v1.0 spec" src="https://img.shields.io/badge/format-.naia%20v1.0-38BDF8" /></a>
+</p>
+
+# Naia Player — open `.naia` & `.nva` avatar format + zero-dependency browser player
+
+**Naia Player** plays open AI character packages with no install, no account,
+no GPU, and no network after the file has loaded:
 - **`.naia` (v1.0)**: Open AI character package bundling a CCv3 character card, embedded `.nva` video avatar, voice config, `assistant`/`roleplay` mode, and multiple virtual backdrop spaces ([full spec](docs/NAIA-FORMAT-SPEC-v1.md)).
 - **`.nva` (v0.3)**: Standalone ZIP-based video avatar format containing completed idle, action, and speech videos plus a small JSON manifest. Speech videos already contain their audio, so the Player only decodes and plays packaged media.
+
+## Why `.nva` & `.naia`? (No 3D VRM/Live2D rigging)
+
+| | VRM / Live2D avatars | `.nva` video-clip avatars (this repo) |
+|---|---|---|
+| Authoring | 3D model + rigging (VRM, Live2D, Blender) | Finished video clips + JSON manifest — record or render once, ship |
+| Lip-sync | Real-time morph/bone animation, tuned per model | Pre-baked speech atlas with real-time browser lip-sync playback (`.nva`) |
+| Playback | Engine + GPU + model files | Any browser: unzip, decode, play. Zero dependencies |
+| Character + world | Model file only | `.naia` bundles the CCv3 character card, voice config, and motion backdrop spaces in one package |
+
+Scope by design: this repo is the open player and packager. Avatar generation,
+text-to-speech, model inference, and Editors live in the hosted **AI Avatar &
+Theme** service or sibling tools. Lip movement here comes from a pre-baked
+speech atlas with real-time browser lip-sync playback (`.nva`).
+
+## Create or try live on `www.naia.land`
+
+`naia-video-avatar` is the Apache-2.0 open spec and zero-dependency browser
+player: you can assemble `.nva` / `.naia` locally with the tools below, or
+generate them from any character card on Nextain's hosted **AI Avatar & Theme**
+service at **https://www.naia.land/en** (Korean: **https://www.naia.land/ko**).
+The open format plays the same files either way — try them live at
+**https://www.naia.land/app**.
 
 This repository contains:
 
 - the public **`.naia` v1.0** open character package spec (`docs/NAIA-FORMAT-SPEC-v1.md`) and **NVA v0.3** completed-media schema/validator;
 - a dependency-free ZIP loader (`loadNaiaOrNvaBundle` / `loadNvaBundle`);
-- a read-only web **Naia Player** (`src/main/viewer.html`) with `.naia` space backdrop switching;
+- a read-only web Player (`src/main/viewer.html`) with `.naia` space backdrop switching;
 - deterministic local packaging and validation tools.
-
-It intentionally does not contain avatar generation, text-to-speech, real-time
-lip sync, model inference, or an Editor.
 
 ## Try the Player
 
@@ -50,9 +85,8 @@ language tag. See [the format guide](docs/nva-format-guide.md) and [the speech a
 
 > **Note (Optional speech atlas):** Speech atlas binaries (`speech/atlas.bin`,
 > `speech/atlas-index.json`, `speech/neutral-head.png`) are **optional** assets
-> and are not included in this open-source repository. Bundle authors can create
-> valid `.nva` bundles using only `idle`, `talking`, and action clips without a
-> speech atlas. The Player loads and plays bundles without error even when
+> that bundle authors supply themselves. Valid `.nva` bundles need only `idle`,
+> `talking`, and action clips. The Player loads and plays bundles without error even when
 > `speech/atlas.bin` or `speech_motion`/`speech_atlas` metadata is absent,
 > safely falling back to `animations.talking` (or `idle` if unavailable).
 
@@ -102,21 +136,12 @@ node scripts/check-traceability.mjs
 Browser integration tests are in `src/test/standalone-player.e2e.py` and
 `src/test/local-samples.e2e.py`.
 
-## How this repository relates to naia-adk and naia-pj-adk
+## Ecosystem & Governance
 
-- **naia-adk** (https://github.com/nextain/naia-adk): The open personal ADK base that defines workspace structure and tool-neutral agent contracts.
-- **naia-pj-adk** (https://github.com/nextain/naia-pj-adk): An open team project ADK that enables teams using multiple tools and workspaces to collaborate under unified project rules. It provides project adapters, verifiable workflows, and canonical standard artifacts (PC → SP → UC → RQ → PL → FE, UT → IT → E2E → QC).
-- **naia-video-avatar**: A product repository. Rather than being a fork or template clone, it adopts the standard workflow and artifact rules of naia-pj-adk. Artifact locations follow the mapping table in [docs/planning/README.md](docs/planning/README.md), and naia-pj-adk's project adapter `projects/naia-video-avatar/` references this repository.
-
-```text
-naia-adk (Personal ADK base · tool-neutral contracts)
-  └── naia-pj-adk (Team project ADK · standard workflow & canonical artifacts)
-        └── naia-video-avatar (Product repo · adopts standard artifacts & receipts)
-```
-
-### Development process
-
-This repository implements the document-first feature pipeline defined by naia-pj-adk. Planning proceeds top-down (PC → SP → UC → RQ → PL → FE), while implementation and verification proceed bottom-up (UT → IT gate → UI connection → E2E → independent QC). For artifact definitions and pipeline details, see [the planning guide and artifact mapping](docs/planning/README.md).
+`naia-video-avatar` adopts the naia-pj-adk standard workflow (planning PC → FE,
+verification UT → QC); artifact locations follow
+[docs/planning/README.md](docs/planning/README.md). It powers the avatars in
+[naia-shell](https://github.com/nextain/naia-shell).
 
 ## Compatibility
 

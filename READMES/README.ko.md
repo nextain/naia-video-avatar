@@ -1,21 +1,49 @@
-# NVA Avatar Player
+[English](../README.md) | **한국어** — [`.naia` 공개 포맷 스펙 v1.0](../docs/NAIA-FORMAT-SPEC-v1.md)
 
-[English](../README.md) | 한국어
+> 참고: 이 파일이 한국어 정본 미러입니다. 영어 원문은 [README.md](../README.md)입니다.
 
-NVA는 GPU 없이 브라우저에서 재생하는 ZIP 기반 비디오 아바타 포맷입니다. NVA
-v0.3 파일에는 완성된 idle·action·발화 영상과 작은 JSON manifest가 들어 있습니다.
-발화 영상에는 음성이 이미 포함되어 있으므로 Player는 묶여 있는 미디어를 디코딩해
-재생하기만 합니다.
+<p align="center">
+  <a href="https://youtube.com/shorts/1Hjhs5X4sh4">
+    <img src="../docs/assets/naia-avatar-preview.jpg" alt="나이아 아바타 각성 — 29초 론치 트레일러" width="720" />
+  </a>
+  <br />
+  <a href="https://youtube.com/shorts/1Hjhs5X4sh4">▶ 29초 론치 트레일러 보기</a>
+</p>
+
+# Naia Player — 공개 `.naia`·`.nva` 아바타 포맷 + 무의존 브라우저 플레이어
+
+**Naia Player**는 공개 AI 캐릭터 패키지를 설치·계정·GPU 없이 재생합니다. 파일을
+읽은 뒤에는 네트워크도 필요 없습니다.
+- **`.naia` (v1.0)**: CCv3 캐릭터 카드, 내장 `.nva` 비디오 아바타, 음성 설정, `assistant`/`roleplay` 모드, 가상 배경 공간 여러 개를 묶은 공개 AI 캐릭터 패키지 ([전체 스펙](../docs/NAIA-FORMAT-SPEC-v1.md)).
+- **`.nva` (v0.3)**: 완성된 idle·action·발화 영상과 작은 JSON manifest를 담은 단독 ZIP 기반 비디오 아바타 포맷. 발화 영상에 음성이 이미 들어 있어 Player는 묶인 미디어를 디코딩해 재생하기만 합니다.
+
+## 왜 `.nva`·`.naia`인가? (3D VRM/Live2D 리깅 불필요)
+
+| | VRM / Live2D 아바타 | `.nva` 비디오 클립 아바타 (이 레포) |
+|---|---|---|
+| 제작 | 3D 모델 + 리깅 (VRM, Live2D, 블렌더) | 완성 영상 클립 + JSON manifest — 한 번 찍거나 렌더링해 그대로 배포 |
+| 립싱크 | 모델별 실시간 모프·본 애니메이션 조율 | 사전 생성 발화 아틀라스 기반 브라우저 실시간 립싱크 재생(`.nva`) |
+| 재생 | 엔진 + GPU + 모델 파일 | 모든 브라우저: 압축 해제·디코딩·재생. 의존성 없음 |
+| 캐릭터 + 세계 | 모델 파일만 | `.naia`는 CCv3 캐릭터 카드·음성 설정·모션 배경 공간을 한 패키지로 묶음 |
+
+아바타 생성, 텍스트 음성 변환(TTS), 모델 추론, Editor는 의도적으로 포함하지
+않습니다. 입 움직임은 사전 생성 발화 아틀라스 기반 브라우저 실시간 립싱크
+재생(`.nva`)으로 냅니다.
+
+## `www.naia.land`에서 만들거나 바로 체험
+
+`naia-video-avatar`은 Apache-2.0 공개 스펙과 무의존 브라우저 플레이어입니다.
+아래 도구로 직접 `.nva` / `.naia`를 조립하거나, Nextain 호스티드 **AI 아바타 &
+테마** 서비스(**https://www.naia.land/ko**, 영어: **https://www.naia.land/en**)
+에서 캐릭터 카드로 생성하세요. 공개 포맷이라 어느 쪽 파일도 똑같이 재생됩니다.
+**https://www.naia.land/app**에서 바로 체험할 수 있습니다.
 
 이 저장소에 들어 있는 것은 다음과 같습니다.
 
-- 공개 NVA v0.3 completed-media 스키마와 검증기
+- 공개 **`.naia` v1.0** 캐릭터 패키지 스펙([`NAIA-FORMAT-SPEC-v1.md`](../docs/NAIA-FORMAT-SPEC-v1.md))과 **NVA v0.3** completed-media 스키마/검증기
 - 외부 의존성이 없는 ZIP 로더
 - 읽기 전용 웹 Player
 - 결정론적 로컬 패키징·검증 도구
-
-아바타 생성, 텍스트 음성 변환(TTS), 실시간 립싱크, 모델 추론, Editor는 의도적으로
-포함하지 않습니다.
 
 ## Player 실행
 
@@ -49,9 +77,9 @@ avatar.nva
 [포맷 가이드](../docs/nva-format-guide.ko.md)와 [발화 조각 묶음 포맷](../docs/nva-speech-atlas-format.ko.md)을 참고하세요.
 
 > **안내 (발화 아틀라스는 선택 자산):** 발화 아틀라스 바이너리(`speech/atlas.bin`,
-> `speech/atlas-index.json`, `speech/neutral-head.png`)는 **선택(optional) 자산**이며
-> 이 오픈소스 저장소에는 포함되지 않습니다. 번들 제작자는 발화 아틀라스 없이
-> `idle`·`talking`·동작 클립만으로 유효한 `.nva` 번들을 만들 수 있습니다. Player는
+> `speech/atlas-index.json`, `speech/neutral-head.png`)는 번들 제작자가 직접
+> 준비하는 **선택(optional) 자산**입니다. `idle`·`talking`·동작 클립만으로 유효한
+> `.nva` 번들을 만들 수 있습니다. Player는
 > `speech/atlas.bin`이나 `speech_motion`·`speech_atlas` 메타데이터가 없어도 오류 없이
 > 로드·재생하며, 발화 시 `animations.talking`(없으면 `idle`)으로 안전하게 폴백합니다.
 
@@ -85,7 +113,7 @@ python3 scripts/prepare-local-samples.py \
 http://127.0.0.1:8099/src/main/viewer.html?catalog=../../examples/.local/catalog.json
 ```
 
-`examples/.local/`은 Git에서 제외됩니다.
+`examples/.local/`은 Git이 무시하도록 설정되어 있습니다.
 
 ## 검증
 
@@ -100,21 +128,12 @@ node scripts/check-traceability.mjs
 브라우저 통합 테스트는 `src/test/standalone-player.e2e.py`와
 `src/test/local-samples.e2e.py`에 있습니다.
 
-## naia-adk·naia-pj-adk 와의 관계
+## 생태계와 거버넌스
 
-- **naia-adk** (https://github.com/nextain/naia-adk): 공개 개인 ADK 바탕. 작업공간 구조와 도구 중립 에이전트 계약을 정합니다.
-- **naia-pj-adk** (https://github.com/nextain/naia-pj-adk): 여러 도구와 작업공간을 쓰는 팀이 하나의 프로젝트 규칙으로 일하도록 돕는 공개 팀 프로젝트 ADK입니다. 프로젝트 어댑터, 검증 가능한 작업 절차, 표준 산출물 정본(PC→SP→UC→RQ→PL→FE, UT→IT→E2E→QC)을 가집니다.
-- **naia-video-avatar**: 제품 저장소입니다. 포크나 템플릿 복제가 아니라 naia-pj-adk의 표준 절차와 산출물 규칙을 채택합니다. 산출물 위치는 [docs/planning/README.ko.md](../docs/planning/README.ko.md)의 대응표를 따르며, naia-pj-adk의 프로젝트 어댑터 `projects/naia-video-avatar/`가 이 저장소를 가리킵니다.
-
-```text
-naia-adk (개인 ADK 바탕 · 도구 중립 계약)
-  └── naia-pj-adk (팀 프로젝트 ADK · 표준 절차/산출물 정본)
-        └── naia-video-avatar (제품 저장소 · 표준 산출물/영수증 채택)
-```
-
-### 개발 절차 (Development process)
-
-이 저장소는 naia-pj-adk의 표준 문서 우선 파이프라인을 따릅니다. 기획은 위에서 아래로(PC → SP → UC → RQ → PL → FE), 구현은 아래에서 위로(UT → 통합 시험(IT) 관문 → 화면 구현 및 연결 → E2E → 독립 QC) 진행합니다. 상세 내용은 [기획 산출물 및 표준 대응표](../docs/planning/README.ko.md)를 참고하세요.
+`naia-video-avatar`은 naia-pj-adk 표준 절차(기획 PC → FE, 검증 UT → QC)를
+따릅니다. 산출물 위치는 [docs/planning/README.ko.md](../docs/planning/README.ko.md)를
+따릅니다. 이 포맷의 아바타는 [naia-shell](https://github.com/nextain/naia-shell)에서
+재생됩니다.
 
 ## 호환성
 
